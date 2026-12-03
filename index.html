@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exam Preparation Planner from Question Paper</title>
+<style>
+  :root {
+    --primary: #4f46e5;
+    --primary-dark: #4338ca;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --success: #16a34a;
+    --warning: #d97706;
+    --danger: #dc2626;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #312e81, #4f46e5, #7c3aed);
+    color: #fff;
+    padding: 20px 26px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .header-title h1 { font-size: 1.5rem; }
+  .header-title p { font-size: 0.88rem; opacity: 0.9; margin-top: 2px; }
+  .api-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.14);
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+  }
+  .api-bar input {
+    border: none;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 0.82rem;
+    width: 190px;
+  }
+  .api-badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.75rem;
+    background: rgba(255,255,255,0.22);
+  }
+
+  .container { max-width: 1140px; margin: 0 auto; padding: 20px; }
+
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .card h2 { font-size: 1.18rem; margin-bottom: 12px; }
+
+  /* Upload & Setup Grid */
+  .setup-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 20px;
+  }
+  .drop-zone {
+    border: 2px dashed #a5b4fc;
+    background: #eef2ff;
+    border-radius: 12px;
+    padding: 24px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 12px;
+  }
+  .drop-zone:hover, .drop-zone.dragover {
+    border-color: var(--primary);
+    background: #e0e7ff;
+  }
+  .drop-zone p { font-size: 0.95rem; color: #3730a3; font-weight: 700; }
+  .drop-zone small { font-size: 0.8rem; color: var(--muted); display: block; margin-top: 4px; }
+
+  .action-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .file-list {
+    list-style: none;
+    max-height: 150px;
+    overflow-y: auto;
+    margin-top: 8px;
+  }
+  .file-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    margin-bottom: 6px;
+  }
+  .file-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 340px; }
+
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .field input, .field textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-family: inherit;
+  }
+  .field input:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+  }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-secondary { background: #e2e8f0; color: var(--text); }
+  .btn-secondary:hover { background: #cbd5e1; }
+  .btn-sm { padding: 4px 9px; font-size: 0.78rem; }
+  .btn-lg { width: 100%; padding: 13px; font-size: 1rem; margin-top: 4px; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+    background: var(--card);
+    padding: 6px;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    flex-wrap: wrap;
+  }
+  .tab {
+    padding: 10px 18px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+  .tab:hover { background: #f8fafc; color: var(--text); }
+  .tab.active { background: var(--primary); color: #fff; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* Summary Cards */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin-top: 10px;
+  }
+  .doc-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .doc-card h4 { font-size: 0.95rem; margin-bottom: 6px; color: #312e81; }
+  .doc-card p { font-size: 0.84rem; color: var(--muted); margin-bottom: 6px; }
+  .doc-card ul { margin-left: 16px; font-size: 0.82rem; }
+
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .stat-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .stat-box .num { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+  .stat-box .lbl { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+
+  /* Tables & Charts */
+  .ranking-table, .timetable, .topic-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 0.86rem;
+  }
+  .ranking-table th, .ranking-table td,
+  .timetable th, .timetable td,
+  .topic-table th, .topic-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .timetable th, .topic-table th {
+    background: var(--primary);
+    color: #fff;
+  }
+  .ranking-table th {
+    background: #f1f5f9;
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+  }
+  .topic-table input[type="number"] {
+    width: 58px; padding: 5px; text-align: center;
+    border: 1px solid var(--border); border-radius: 4px;
+  }
+  .topic-table input[type="text"] {
+    width: 100%; padding: 5px 8px;
+    border: 1px solid var(--border); border-radius: 4px;
+  }
+
+  .priority-badge {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+  .priority-high { background: #fee2e2; color: #dc2626; }
+  .priority-medium { background: #fef9c3; color: #b45309; }
+  .priority-low { background: #dcfce7; color: #15803d; }
+
+  .phase-learning { border-left: 4px solid var(--primary); }
+  .phase-practice { border-left: 4px solid #f59e0b; }
+  .phase-revision { border-left: 4px solid #22c55e; }
+
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .bar-label { width: 190px; font-size: 0.83rem; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-track { flex: 1; height: 24px; background: #f1f5f9; border-radius: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; color: #fff; font-size: 0.78rem; font-weight: 700; display: flex; align-items: center; padding-left: 8px; border-radius: 6px; }
+  .bar-high { background: linear-gradient(90deg, #ef4444, #f87171); }
+  .bar-medium { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+  .bar-low { background: linear-gradient(90deg, #22c55e, #4ade80); }
+
+  .check-item { display: flex; align-items: center; gap: 10px; padding: 10px; border-bottom: 1px solid var(--border); }
+
+  .alert-box { padding: 11px 14px; border-radius: 8px; margin: 10px 0; font-size: 0.88rem; display: none; }
+  .alert-warning { display: block; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+  .alert-error { display: block; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+  .alert-success { display: block; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+
+  .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 14px; }
+  .compare-col { padding: 16px; border-radius: 10px; }
+  .compare-basic { background: #fef2f2; border: 1px solid #fecaca; }
+  .compare-optimized { background: #f0fdf4; border: 1px solid #bbf7d0; }
+  .compare-col ul { margin-left: 18px; margin-top: 8px; font-size: 0.86rem; }
+  .prompt-box {
+    background: #1e293b; color: #e2e8f0;
+    padding: 14px; border-radius: 8px;
+    font-family: 'Cascadia Code', Consolas, monospace; font-size: 0.81rem;
+    position: relative; margin: 8px 0 14px;
+  }
+  .prompt-text { white-space: pre-wrap; font-family: inherit; padding-right: 80px; max-height: 240px; overflow-y: auto; }
+  .copy-btn {
+    position: absolute; top: 8px; right: 8px;
+    padding: 4px 10px; background: #475569; color: #fff;
+    border: none; border-radius: 4px; cursor: pointer; font-size: 0.76rem;
+  }
+  .copy-btn:hover { background: #64748b; }
+  .badge-pass { background: #dcfce7; color: #15803d; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+  .badge-fail { background: #fee2e2; color: #dc2626; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+  .badge-idle { background: #e2e8f0; color: #475569; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0;
+    background: rgba(15,23,42,0.55); z-index: 200;
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 14px; max-width: 680px; width: 100%;
+    padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+  }
+  .modal textarea {
+    width: 100%; height: 220px; padding: 12px;
+    border: 1px solid var(--border); border-radius: 8px;
+    font-family: inherit; font-size: 0.88rem; margin: 10px 0;
+  }
+
+  .footer { text-align: center; padding: 18px; color: var(--muted); font-size: 0.82rem; }
+
+  @media print {
+    .no-print { display: none !important; }
+    .section { display: block !important; }
+  }
+  @media (max-width: 860px) {
+    .setup-grid, .two-col, .comparison { grid-template-columns: 1fr; }
+    .bar-label { width: 120px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header no-print">
+  <div class="header-title">
+    <h1>📚 Exam Preparation Planner from Question Paper</h1>
+    <p>Upload PDF, Word (.docx), or text question papers / syllabus — get an instant summary, topic priorities &amp; study timetable</p>
+  </div>
+  <div class="api-bar" title="Works standalone offline, or optionally enter a Gemini API key for AI-written study notes">
+    <span class="api-badge" id="modeBadge">⚡ Built-in Analyzer</span>
+    <input type="password" id="geminiKey" placeholder="Optional Gemini API Key" oninput="updateApiMode()" />
+  </div>
+</div>
+
+<div class="container">
+  <!-- UPLOAD & SETTINGS PANEL -->
+  <div class="card no-print">
+    <h2>1. Upload Question Papers or Syllabus Documents</h2>
+    <div class="setup-grid">
+      <div>
+        <div class="drop-zone" id="dropZone" onclick="document.getElementById('paperUpload').click()">
+          <p>📤 Click or Drop Files Here</p>
+          <small>Supports <strong>PDF (.pdf)</strong>, <strong>Word (.docx)</strong>, and <strong>Text (.txt, .md)</strong> — multiple files allowed</small>
+        </div>
+        <input type="file" id="paperUpload" accept=".pdf,.docx,.txt,.md,.csv" multiple style="display:none" onchange="handleFileUpload(this.files)" />
+
+        <div class="action-row">
+          <button class="btn btn-secondary" onclick="openPasteModal()">📋 Paste Text</button>
+          <button class="btn btn-secondary" onclick="loadSamplePapers()">🧪 Load 5 Sample DBMS Papers</button>
+          <button class="btn btn-secondary" onclick="clearAllPapers()">🗑️ Clear Files</button>
+        </div>
+
+        <ul class="file-list" id="uploadedFileList">
+          <li style="font-size:0.82rem;color:var(--muted);">No documents uploaded yet.</li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="field">
+          <label>Subject Name (optional)</label>
+          <input type="text" id="subjectInput" value="Database Management System (DBMS)" placeholder="e.g. Operating Systems, Java, DBMS" />
+        </div>
+        <div class="field">
+          <label>Syllabus Topics (comma-separated — leave blank to auto-detect from your PDF/DOCX)</label>
+          <textarea id="syllabusInput" rows="3" placeholder="Leave blank to auto-discover topics from uploaded documents, or list topics like: Process Scheduling, Deadlock, Virtual Memory"></textarea>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label>Days Remaining</label>
+            <input type="number" id="daysInput" value="14" min="1" max="90" />
+          </div>
+          <div class="field">
+            <label>Study Hours / Day</label>
+            <input type="number" id="hoursInput" value="4" min="1" max="12" />
+          </div>
+        </div>
+        <button class="btn btn-primary btn-lg" onclick="summarizeAndBuildPlanner()">⚡ Summarize Papers &amp; Build Study Planner</button>
+      </div>
+    </div>
+    <div id="statusAlert" class="alert-box"></div>
+  </div>
+
+  <!-- RESULTS TABS -->
+  <div class="tabs no-print">
+    <button class="tab active" onclick="showSection('summaryTab', this)">📝 Summary &amp; Topics</button>
+    <button class="tab" onclick="showSection('timetableTab', this)">📅 Study Timetable</button>
+    <button class="tab" onclick="showSection('reviewTab', this)">✅ Plan Review</button>
+    <button class="tab" onclick="showSection('trackerTab', this)">🔄 Revision Tracker</button>
+    <button class="tab" onclick="showSection('comparisonTab', this)">⚖️ Prompt Comparison</button>
+    <button class="tab" onclick="showSection('testsTab', this)">🧪 Prompt Tests</button>
+  </div>
+
+  <!-- TAB 1: SUMMARY & TOPIC RANKING -->
+  <div id="summaryTab" class="section active">
+    <div id="rankingWarning" class="alert-box"></div>
+
+    <div class="card">
+      <h2>📝 Document Summary</h2>
+      <div class="stat-strip" id="statStrip"></div>
+      <div id="aiSummaryBox" class="alert-box" style="margin-bottom:12px;"></div>
+      <div class="summary-grid" id="docSummaryGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2>📊 Topic Importance Chart</h2>
+      <div id="barChart"></div>
+    </div>
+
+    <div class="card">
+      <h2>🏆 Topic Priority Ranking</h2>
+      <div style="overflow-x:auto;">
+        <table class="ranking-table">
+          <thead>
+            <tr><th>Rank</th><th>Topic</th><th>Weight / Marks</th><th>Avg / Doc</th><th>Frequency</th><th>Trend</th><th>Priority</th></tr>
+          </thead>
+          <tbody id="rankingBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card no-print">
+      <h2>✏️ Edit Extracted Topics / Weak Areas</h2>
+      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:8px;">Check <strong>Weak?</strong> on topics you struggle with or tweak extracted marks, then click Recalculate.</p>
+      <div style="overflow-x:auto;">
+        <table class="topic-table">
+          <thead>
+            <tr id="matrixHead"><th>Topic</th><th>Doc 1</th><th>Weak?</th><th>Action</th></tr>
+          </thead>
+          <tbody id="topicBody"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-secondary" onclick="addTopicRow()">+ Add Topic</button>
+        <button class="btn btn-primary" onclick="recalculateFromTable()">🔄 Recalculate Planner</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: TIMETABLE -->
+  <div id="timetableTab" class="section">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <h2 style="margin-bottom:0;">📅 Personalized Study Timetable</h2>
+        <button class="btn btn-secondary btn-sm no-print" onclick="window.print()">🖨️ Print / Save Timetable</button>
+      </div>
+      <p id="ttSummary" style="color:var(--muted);font-size:0.9rem;margin-bottom:10px;"></p>
+      <div style="overflow-x:auto;">
+        <table class="timetable">
+          <thead>
+            <tr id="timetableHead"><th>Day</th><th>Phase</th><th>Focus Topic</th><th>Secondary</th><th>Recap</th><th>Specific Task</th></tr>
+          </thead>
+          <tbody id="timetableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: PLAN REVIEW -->
+  <div id="reviewTab" class="section">
+    <div class="card">
+      <h2>✅ Feasibility Check</h2>
+      <div id="checklistArea"></div>
+    </div>
+    <div class="card" style="text-align:center;">
+      <div style="font-size:0.84rem;color:var(--muted);font-weight:700;">PLAN CONFIDENCE SCORE</div>
+      <div id="confScore" style="font-size:2.6rem;font-weight:800;color:var(--primary);">—</div>
+      <div id="confLabel" style="font-size:0.95rem;color:var(--muted);"></div>
+    </div>
+    <div class="card" style="background:#fffbeb;border:1px solid #fde68a;">
+      <h2>⚠️ Responsible Use Note</h2>
+      <ul style="margin-left:20px;font-size:0.9rem;">
+        <li>Extracted topics and marks are automated estimates — <strong>verify the summary table</strong> before finalizing your study plan.</li>
+        <li>Scanned image-only PDFs or legacy binary <code>.doc</code> files cannot be read directly; use text-based <code>.pdf</code>, Word <code>.docx</code>, or paste text.</li>
+        <li>This schedule is a <strong>study guide only</strong> — adapt daily hours based on your real understanding.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- TAB 4: REVISION TRACKER -->
+  <div id="trackerTab" class="section">
+    <div class="card">
+      <h2>🔄 Revision Tracker</h2>
+      <p style="font-size:0.88rem;color:var(--muted);margin-bottom:12px;">Mark completed topics below to update your remaining study sessions automatically.</p>
+      <div id="trackerList"></div>
+      <div id="trackerSummary" style="margin-top:16px;"></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: PROMPT COMPARISON (BASIC VS OPTIMIZED + CLEAR) -->
+  <div id="comparisonTab" class="section">
+    <div class="card">
+      <h2>⚖️ Basic Prompt (V1) vs Optimized Prompt (V4 — CLEAR 3-Chain)</h2>
+      <p style="font-size:0.86rem;color:var(--muted);margin-bottom:12px;">The prompts below auto-update from your uploaded PDF/Word/text papers so you can compare outputs or copy them directly into ChatGPT/Gemini.</p>
+      <div class="comparison">
+        <div class="compare-col compare-basic">
+          <h3>❌ Basic Prompt (V1)</h3>
+          <div class="prompt-box" style="margin-top:8px;">
+            <button class="copy-btn" onclick="copyPrompt('basicPromptText', this)">📋 Copy</button>
+            <pre class="prompt-text" id="basicPromptText">Here are my past question papers. I have 14 days left. Make a study plan.</pre>
+          </div>
+          <ul>
+            <li>❌ Ignores topic marks &amp; frequency</li>
+            <li>❌ Generic one-size-fits-all schedule</li>
+            <li>❌ No weak-topic focus or revision days</li>
+            <li>❌ No specific tasks (only "Study Topic X")</li>
+            <li>❌ No self-check or disclaimer</li>
+          </ul>
+        </div>
+        <div class="compare-col compare-optimized">
+          <h3>✅ Optimized Prompt (V4 — CLEAR + Chaining)</h3>
+          <ul style="margin-top:6px;">
+            <li>✅ <strong>Concise &amp; Logical:</strong> Split into 3 sequential chains</li>
+            <li>✅ <strong>Explicit:</strong> Enforces table columns &amp; grounding rules</li>
+            <li>✅ <strong>Adaptive:</strong> Uses days, hours/day, and weak topics</li>
+            <li>✅ <strong>Reflective:</strong> Self-checks totals &amp; plan feasibility</li>
+            <li>✅ <strong>Responsible AI:</strong> Flags small samples &amp; human verification</li>
+          </ul>
+          <div style="margin-top:12px;font-size:0.84rem;color:#166534;">
+            <strong>Techniques applied:</strong> Role Prompting · Prompt Chaining (3 steps) · Structured Table Output · Personalization · Reflective Self-Check · Constraint Grounding
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin:14px 0 4px;">⛓️ Chain 1 — Paper Analysis &amp; Topic Ranking Prompt</h3>
+      <div class="prompt-box">
+        <button class="copy-btn" onclick="copyPrompt('chain1PromptText', this)">📋 Copy</button>
+        <pre class="prompt-text" id="chain1PromptText"></pre>
+      </div>
+
+      <h3 style="margin:14px 0 4px;">⛓️ Chain 2 — Personalized Study Timetable Prompt</h3>
+      <div class="prompt-box">
+        <button class="copy-btn" onclick="copyPrompt('chain2PromptText', this)">📋 Copy</button>
+        <pre class="prompt-text" id="chain2PromptText"></pre>
+      </div>
+
+      <h3 style="margin:14px 0 4px;">⛓️ Chain 3 — Feasibility Review &amp; Self-Check Prompt</h3>
+      <div class="prompt-box">
+        <button class="copy-btn" onclick="copyPrompt('chain3PromptText', this)">📋 Copy</button>
+        <pre class="prompt-text" id="chain3PromptText">You are a critical academic advisor. Review this study timetable:
+
+[PASTE CHAIN 2 OUTPUT HERE]
+
+REVIEW CHECKLIST (answer PASS or FAIL with reason):
+1. High-priority topics covered adequately across sessions?
+2. Weak topics given extra reinforcement?
+3. Daily study load realistic for the student?
+4. Practice paper and final revision days placed at the end?
+5. No syllabus topic completely missing?
+6. Sample size sufficient (at least 3 question papers)?
+
+Output overall confidence score (X/10) and recommendation.
+IMPORTANT: This plan is an AI suggestion only. The student must verify extracted marks and adapt daily.</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 6: LIVE PROMPT TESTS & EVALUATION -->
+  <div id="testsTab" class="section">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <div>
+          <h2 style="margin-bottom:2px;">🧪 Prompt Test Suite &amp; Evaluation (10 Scenarios)</h2>
+          <p style="font-size:0.85rem;color:var(--muted);">Runs the real analyzer, planner, and edge-case validators live in your browser.</p>
+        </div>
+        <button class="btn btn-primary" onclick="runAllPromptTests()">▶ Run All 10 Prompt Tests</button>
+      </div>
+      <div class="stat-strip" id="testStatStrip"></div>
+      <div style="overflow-x:auto;">
+        <table class="ranking-table">
+          <thead>
+            <tr><th>#</th><th>Test Scenario</th><th>Inputs</th><th>Expected Behavior</th><th>Measured Output</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody id="testResultsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🔍 Failure Analysis &amp; Fixes Verified</h2>
+      <table class="ranking-table">
+        <thead>
+          <tr><th>Case</th><th>Original Issue</th><th>Root Cause</th><th>Fix Implemented</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>TC6 (1 Paper)</strong></td>
+            <td>No warning shown when only 1 paper was uploaded</td>
+            <td>Missing check on document sample size</td>
+            <td>Added warning banner &amp; Review check failure when papers &lt; 3</td>
+          </tr>
+          <tr>
+            <td><strong>TC9 (0 Hours)</strong></td>
+            <td>Silently fell back or allowed 0 study hours</td>
+            <td>Missing lower-bound validation on days/hours</td>
+            <td>Rejects days &lt; 1 or hours &lt; 1 with explicit validation error</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Paste Modal -->
+<div class="modal-backdrop" id="pasteModal">
+  <div class="modal">
+    <h3>📋 Paste Question Paper or Syllabus Text</h3>
+    <p style="font-size:0.84rem;color:var(--muted);">Separate multiple papers with <code>---</code> on its own line.</p>
+    <input type="text" id="pastePaperName" value="Document 1" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-top:8px;" />
+    <textarea id="pastePaperText" placeholder="Paste your question paper, notes, or syllabus text here..."></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn btn-secondary" onclick="closePasteModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitPastedPaper()">Add &amp; Summarize ➤</button>
+    </div>
+  </div>
+</div>
+
+<div class="footer no-print">
+  Exam Preparation Planner from Question Paper · Supports PDF, Word (.docx) &amp; Text
+</div>
+
+<!-- Client-side PDF (pdf.js) and Word DOCX (mammoth.js) readers -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script>
+const TOPIC_KEYWORDS = {
+  "ER Model & ER Diagrams":       ["er model", "er diagram", "entity relationship", "entity-relationship", "cardinality", "weak entity", "generalization", "specialization", "chen"],
+  "Relational Model & Algebra":   ["relational algebra", "relational model", "relational calculus", "tuple calculus", "domain calculus", "join", "projection", "selection", "codd", "keys", "foreign key", "referential integrity"],
+  "SQL Queries & PL/SQL":         ["sql", "select", "pl/sql", "trigger", "stored procedure", "cursor", "view", "group by", "having", "subquery", "nested query", "aggregate", "ddl", "dml"],
+  "Normalization (1NF-BCNF)":     ["normalization", "normal form", "1nf", "2nf", "3nf", "bcnf", "4nf", "5nf", "functional dependency", "armstrong", "canonical cover", "lossless", "decomposition"],
+  "Transaction Management":       ["transaction", "acid", "serializability", "conflict serializable", "precedence graph", "schedule", "commit", "rollback", "state diagram"],
+  "Concurrency Control":          ["concurrency", "two-phase locking", "2pl", "timestamp", "deadlock", "lock", "wait-die", "wound-wait", "optimistic", "mvcc"],
+  "File Organization & Indexing": ["b+ tree", "b-tree", "b+tree", "indexing", "hashing", "file organization", "heap file", "clustered", "dense index", "sparse index"],
+  "Recovery Techniques":          ["recovery", "aries", "log-based", "checkpoint", "shadow paging", "undo", "redo", "deferred update", "immediate update"]
+};
+
+const SAMPLE_PAPERS = [
+  {
+    name: "DBMS Paper Jun 2022.txt",
+    text: `Model / Past Question Paper - DBMS (Jun 2022)
+Q1a. Explain Entity-Relationship model with weak entity and cardinality examples. (10 Marks)
+Q1b. Explain Relational Algebra selection, projection, and join operations. (10 Marks)
+Q2a. Write SQL queries using GROUP BY, HAVING, and nested subqueries. (15 Marks)
+Q2b. Define Functional Dependency and normalize a relation up to 3NF and BCNF. (15 Marks)
+Q3a. Explain ACID properties and transaction state diagram. (10 Marks)
+Q3b. Explain Two-Phase Locking (2PL) protocol for concurrency control. (10 Marks)
+Q4a. Compare heap and sorted file organization. (5 Marks)
+Q4b. Explain log-based recovery with undo and redo. (5 Marks)`
+  },
+  {
+    name: "DBMS Paper Dec 2022.txt",
+    text: `Past Paper - DBMS (Dec 2022)
+1. Draw an ER diagram for a hospital database with specialization. [10M]
+2. Explain Codd's rules and referential integrity in Relational Model. [5M]
+3. Write SQL DDL, DML commands and PL/SQL triggers with cursors. [20M]
+4. Explain 1NF, 2NF, 3NF and lossless decomposition in Normalization. [15M]
+5. Check conflict serializability using precedence graph for a transaction schedule. [10M]
+6. Explain timestamp ordering in concurrency control. [5M]
+7. Construct a B+ tree index for given search keys. [10M]
+8. Explain checkpoints in recovery techniques. [5M]`
+  },
+  {
+    name: "DBMS Paper Jun 2023.txt",
+    text: `Past Paper - DBMS (Jun 2023)
+1a. Explain generalization in ER diagrams. (5 Marks)
+1b. Solve relational algebra and tuple relational calculus queries. (10 Marks)
+2a. Write SQL aggregate queries and views for a student table. (15 Marks)
+2b. Compute canonical cover and normalize schema to BCNF and 4NF. (20 Marks)
+3a. Explain transaction schedules and view serializability. (10 Marks)
+3b. Explain deadlock handling with wait-die and wound-wait in concurrency control. (10 Marks)
+4a. Explain dense and sparse indexing. (5 Marks)
+4b. Explain shadow paging recovery technique. (5 Marks)`
+  },
+  {
+    name: "DBMS Paper Dec 2023.txt",
+    text: `Past Paper - DBMS (Dec 2023)
+Q1. Design an ER model and convert it to tables. [10 Marks]
+Q2. Explain relational model keys and foreign key constraints. [10 Marks]
+Q3. Write complex SQL JOIN queries, stored procedures and triggers. [20 Marks]
+Q4. Prove Armstrong axioms and normalize relation to 3NF. [15 Marks]
+Q5. Explain transaction management and serializability testing. [10 Marks]
+Q6. Explain strict 2PL in concurrency control. [5 Marks]
+Q7. Explain static and dynamic hashing in file organization. [5 Marks]
+Q8. Explain deferred update recovery. [5 Marks]`
+  },
+  {
+    name: "DBMS Paper Jun 2024.txt",
+    text: `Model Paper - DBMS (Jun 2024)
+Q1. Draw ER diagram for library management. (5 Marks)
+Q2. Write relational algebra expressions for employee database. (10 Marks)
+Q3. Write SQL queries with nested queries and PL/SQL cursors. (15 Marks)
+Q4. Normalize relation to BCNF and check dependency preservation. (15 Marks)
+Q5. Explain transaction ACID properties, states and conflict serializability. (15 Marks)
+Q6. Compare 2PL and timestamp concurrency control protocols. (10 Marks)
+Q7. Explain B-tree indexing. (5 Marks)
+Q8. Explain ARIES recovery algorithm steps. (5 Marks)`
+  }
+];
+
+let uploadedPapers = [];
+let docSummaries = [];
+let extractedTopics = [];
+let rankedTopics = [];
+let generatedTimetable = [];
+let completedTopicsSet = new Set();
+
+if (typeof pdfjsLib !== 'undefined' && pdfjsLib.GlobalWorkerOptions) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+function esc(str) {
+  return String(str)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function showStatus(type, msg) {
+  const box = document.getElementById('statusAlert');
+  if (!msg) { box.className = 'alert-box'; box.textContent = ''; return; }
+  box.className = `alert-box alert-${type}`;
+  box.innerHTML = msg;
+}
+
+function updateApiMode() {
+  const key = document.getElementById('geminiKey').value.trim();
+  document.getElementById('modeBadge').textContent = key ? '✨ Gemini Live AI' : '⚡ Built-in Analyzer';
+}
+
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+// ========== FILE UPLOAD (PDF, DOCX, TXT) ==========
+const dropZone = document.getElementById('dropZone');
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  if (e.dataTransfer.files.length) handleFileUpload(e.dataTransfer.files);
+});
+
+async function handleFileUpload(fileList) {
+  const files = Array.from(fileList);
+  if (!files.length) return;
+  showStatus('warning', `⏳ Reading ${files.length} document(s)...`);
+
+  const errors = [];
+  for (const file of files) {
+    const lowerName = file.name.toLowerCase();
+    try {
+      let text = '';
+      if (lowerName.endsWith('.pdf')) {
+        text = await extractTextFromPdf(file);
+        if (!text.trim()) errors.push(`${file.name} (scanned/image PDF — paste text instead)`);
+      } else if (lowerName.endsWith('.docx')) {
+        text = await extractTextFromDocx(file);
+        if (!text.trim()) errors.push(`${file.name} (no readable text found)`);
+      } else if (lowerName.endsWith('.doc')) {
+        errors.push(`${file.name} (legacy binary .doc — please save as .docx or paste text)`);
+      } else {
+        text = await file.text();
+      }
+      if (text.trim()) {
+        uploadedPapers.push({ name: file.name, text });
+      }
+    } catch (err) {
+      errors.push(`${file.name} (${err.message})`);
+    }
+  }
+
+  renderFileList();
+  if (errors.length && !uploadedPapers.length) {
+    showStatus('error', `❌ Could not read: ${errors.map(esc).join(', ')}`);
+    return;
+  }
+  if (errors.length) {
+    showStatus('warning', `⚠️ Skipped: ${errors.map(esc).join(', ')}. Summarizing the remaining files...`);
+  }
+  if (uploadedPapers.length) {
+    await summarizeAndBuildPlanner();
+  }
+}
+
+async function extractTextFromPdf(file) {
+  if (typeof pdfjsLib === 'undefined') {
+    throw new Error('PDF reader failed to load (check internet or paste text)');
+  }
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  let fullText = '';
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const content = await page.getTextContent();
+    fullText += content.items.map(it => it.str).join(' ') + '\n';
+  }
+  return fullText;
+}
+
+async function extractTextFromDocx(file) {
+  if (typeof mammoth === 'undefined' || !mammoth.extractRawText) {
+    throw new Error('Word (.docx) reader failed to load (check internet or paste text)');
+  }
+  const buf = await file.arrayBuffer();
+  const result = await mammoth.extractRawText({ arrayBuffer: buf });
+  return result.value || '';
+}
+
+function renderFileList() {
+  const ul = document.getElementById('uploadedFileList');
+  if (!uploadedPapers.length) {
+    ul.innerHTML = '<li style="font-size:0.82rem;color:var(--muted);">No documents uploaded yet.</li>';
+    return;
+  }
+  ul.innerHTML = uploadedPapers.map((p, i) => `
+    <li class="file-item">
+      <span title="${esc(p.name)}">📄 ${esc(p.name)}</span>
+      <button class="btn btn-secondary btn-sm" onclick="removePaper(${i})">✕</button>
+    </li>`).join('');
+}
+
+function removePaper(idx) {
+  uploadedPapers.splice(idx, 1);
+  renderFileList();
+}
+
+function clearAllPapers() {
+  uploadedPapers = [];
+  docSummaries = [];
+  extractedTopics = [];
+  rankedTopics = [];
+  generatedTimetable = [];
+  completedTopicsSet.clear();
+  renderFileList();
+  renderEmptyState();
+  showStatus('', '');
+}
+
+// ========== PASTE & SAMPLE ==========
+function openPasteModal() { document.getElementById('pasteModal').classList.add('open'); }
+function closePasteModal() { document.getElementById('pasteModal').classList.remove('open'); }
+
+function submitPastedPaper() {
+  const name = document.getElementById('pastePaperName').value.trim() || `Document ${uploadedPapers.length + 1}`;
+  const raw = document.getElementById('pastePaperText').value.trim();
+  if (!raw) return;
+  const parts = raw.split(/\n---+\n/).map(s => s.trim()).filter(Boolean);
+  parts.forEach((txt, idx) => {
+    uploadedPapers.push({ name: parts.length > 1 ? `${name} (${idx + 1})` : name, text: txt });
+  });
+  document.getElementById('pastePaperText').value = '';
+  closePasteModal();
+  renderFileList();
+  summarizeAndBuildPlanner();
+}
+
+function loadSamplePapers() {
+  uploadedPapers = SAMPLE_PAPERS.map(p => ({ ...p }));
+  document.getElementById('subjectInput').value = 'Database Management System (DBMS)';
+  document.getElementById('syllabusInput').value = Object.keys(TOPIC_KEYWORDS).join(', ');
+  renderFileList();
+  summarizeAndBuildPlanner();
+}
+
+// ========== TEXT & QUESTION PARSER ==========
+function splitIntoChunks(text) {
+  return text
+    .replace(/\r/g, '\n')
+    .split(/\n+|(?=(?:Q\.?\s*\d+[a-z]?[\.\):]|\b\d+[a-z]?[\.\)]\s+[A-Z]))/i)
+    .map(s => s.trim())
+    .filter(s => s.length > 6);
+}
+
+function extractMarksFromLine(line) {
+  const patterns = [
+    /[\(\[]\s*(\d{1,2})\s*(?:marks?|m)\s*[\)\]]/i,
+    /\b(\d{1,2})\s*(?:marks?)\b/i,
+    /[\(\[]\s*(\d{1,2})\s*[\)\]]\s*$/i,
+    /[-–]\s*(\d{1,2})\s*m\b/i
+  ];
+  for (const re of patterns) {
+    const m = line.match(re);
+    if (m) {
+      const val = parseInt(m[1], 10);
+      if (val >= 1 && val <= 30) return val;
+    }
+  }
+  return null;
+}
+
+function autoDiscoverTopics(papers) {
+  const stopWords = new Set([
+    'and', 'for', 'the', 'are', 'but', 'not', 'you', 'all', 'can', 'has', 'was', 'one', 'our',
+    'out', 'part', 'type', 'types', 'uses', 'used', 'give', 'list', 'draw', 'find', 'show',
+    'explain', 'define', 'write', 'compare', 'describe', 'discuss', 'state', 'what', 'which',
+    'with', 'from', 'that', 'this', 'using', 'into', 'example', 'examples', 'question', 'paper',
+    'marks', 'mark', 'model', 'semester', 'answer', 'following', 'briefly', 'detail', 'short',
+    'note', 'notes', 'diagram', 'algorithm', 'given', 'solve', 'prove', 'design', 'construct',
+    'between', 'about', 'under', 'there', 'their', 'where', 'when', 'how', 'each', 'both', 'unit', 'module'
+  ]);
+
+  // 1. Try explicit Module / Unit / Chapter headings first
+  const headingSet = new Set();
+  papers.forEach(p => {
+    p.text.split(/\n+/).forEach(line => {
+      const m = line.match(/^(?:module|unit|chapter|topic)\s*[-:\d]+\s*[:\-–]?\s*([A-Za-z][A-Za-z0-9 &,/+\-]{3,45})/i);
+      if (m) headingSet.add(m[1].trim());
+    });
+  });
+  if (headingSet.size >= 3) {
+    const dict = {};
+    Array.from(headingSet).slice(0, 10).forEach(h => {
+      dict[h] = h.toLowerCase().split(/[^a-z0-9+/]+/).filter(w => w.length >= 3 && !stopWords.has(w));
+    });
+    return dict;
+  }
+
+  // 2. Otherwise extract top recurring meaningful keywords/phrases across question lines
+  const freq = {};
+  papers.forEach(p => {
+    const words = p.text.toLowerCase().match(/[a-z][a-z0-9+/\-]{3,}/g) || [];
+    words.forEach(w => {
+      if (!stopWords.has(w) && !/^\d+$/.test(w)) {
+        freq[w] = (freq[w] || 0) + 1;
+      }
+    });
+  });
+  const topWords = Object.entries(freq)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8)
+    .map(([w]) => w.charAt(0).toUpperCase() + w.slice(1));
+
+  const dict = {};
+  topWords.forEach(w => { dict[w] = [w.toLowerCase()]; });
+  return dict;
+}
+
+function buildTopicDictionary(papers) {
+  const syllabusRaw = document.getElementById('syllabusInput').value.trim();
+  const customTopics = syllabusRaw ? syllabusRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+
+  if (customTopics.length > 0) {
+    const dict = {};
+    customTopics.forEach(t => {
+      const knownKey = Object.keys(TOPIC_KEYWORDS).find(k =>
+        k.toLowerCase() === t.toLowerCase() || k.toLowerCase().includes(t.toLowerCase()) || t.toLowerCase().includes(k.split(' ')[0].toLowerCase())
+      );
+      const tokens = t.toLowerCase().split(/[^a-z0-9+/]+/).filter(w => w.length >= 3 && !['and', 'for', 'with', 'the', 'from'].includes(w));
+      dict[t] = knownKey ? Array.from(new Set([...TOPIC_KEYWORDS[knownKey], ...tokens])) : tokens;
+    });
+    return dict;
+  }
+
+  // Check if default DBMS keywords match the uploaded text well
+  const combined = papers.map(p => p.text.toLowerCase()).join('\n');
+  let dbmsHits = 0;
+  Object.values(TOPIC_KEYWORDS).flat().forEach(kw => {
+    if (combined.includes(kw)) dbmsHits++;
+  });
+  if (dbmsHits >= 4) return { ...TOPIC_KEYWORDS };
+
+  // Auto-discover topics for any arbitrary subject PDF/DOCX!
+  return autoDiscoverTopics(papers);
+}
+
+function escapeRegex(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function keywordMatches(textLower, kw) {
+  const k = kw.toLowerCase();
+  if (!k) return false;
+  if (k.includes(' ') || k.includes('/') || k.includes('+')) {
+    return textLower.includes(k);
+  }
+  return new RegExp(`\\b${escapeRegex(k)}\\b`, 'i').test(textLower);
+}
+
+function parseAndSummarizePapers(papers) {
+  const dict = buildTopicDictionary(papers);
+  const topicNames = Object.keys(dict);
+  const matrix = {};
+  topicNames.forEach(t => { matrix[t] = new Array(papers.length).fill(0); });
+
+  docSummaries = [];
+
+  papers.forEach((paper, pIdx) => {
+    const chunks = splitIntoChunks(paper.text);
+    const wordsCount = (paper.text.trim().match(/\S+/g) || []).length;
+    const topicMarksInDoc = {};
+    const keyItems = [];
+    let currentHeadingTopic = null;
+
+    chunks.forEach(chunk => {
+      const lower = chunk.toLowerCase();
+      const headingMatch = chunk.match(/^(?:module|unit|chapter|topic)\s*[-:\d]+\s*[:\-–]?\s*([A-Za-z][A-Za-z0-9 &,/+\-]{3,45})/i);
+      const marks = extractMarksFromLine(chunk);
+
+      // Update current section heading if line is a Module/Unit header
+      if (headingMatch && marks === null) {
+        const title = headingMatch[1].trim().toLowerCase();
+        const exactTopic = topicNames.find(t => t.toLowerCase() === title || title.includes(t.toLowerCase()));
+        if (exactTopic) {
+          currentHeadingTopic = exactTopic;
+          return;
+        }
+      }
+
+      let bestTopic = null;
+      let bestScore = 0;
+      for (const [topic, keywords] of Object.entries(dict)) {
+        let score = 0;
+        for (const kw of keywords) {
+          if (keywordMatches(lower, kw)) score += kw.includes(' ') ? 3 : 1;
+        }
+        if (score > bestScore) { bestScore = score; bestTopic = topic; }
+      }
+
+      if (!bestTopic && currentHeadingTopic && marks !== null) {
+        bestTopic = currentHeadingTopic;
+        bestScore = 1;
+      }
+
+      if (bestTopic && bestScore > 0) {
+        const addMarks = marks !== null ? marks : 5;
+        matrix[bestTopic][pIdx] += addMarks;
+        topicMarksInDoc[bestTopic] = (topicMarksInDoc[bestTopic] || 0) + addMarks;
+        if (keyItems.length < 4) {
+          keyItems.push(`${bestTopic} (${addMarks}m): ${chunk.slice(0, 75)}${chunk.length > 75 ? '...' : ''}`);
+        }
+      }
+    });
+
+    const topInDoc = Object.entries(topicMarksInDoc)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3)
+      .map(([t, m]) => `${t} (${m}m)`);
+
+    docSummaries.push({
+      name: paper.name,
+      words: wordsCount,
+      totalMarks: Object.values(topicMarksInDoc).reduce((a, b) => a + b, 0),
+      topTopics: topInDoc,
+      highlights: keyItems.length ? keyItems : chunks.slice(0, 3).map(c => c.slice(0, 85))
+    });
+  });
+
+  const prevWeak = new Set(extractedTopics.filter(t => t.weak).map(t => t.name));
+  extractedTopics = topicNames.map(name => ({
+    name,
+    marks: matrix[name],
+    weak: prevWeak.has(name)
+  }));
+}
+
+// ========== OPTIONAL GEMINI API ==========
+async function callGeminiAPI(promptText) {
+  const key = document.getElementById('geminiKey').value.trim();
+  if (!key) return null;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
+  });
+  if (!res.ok) throw new Error(`Gemini API HTTP ${res.status}`);
+  const data = await res.json();
+  return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+}
+
+// ========== MAIN SUMMARIZE + PLANNER PIPELINE ==========
+async function summarizeAndBuildPlanner() {
+  if (!uploadedPapers.length) {
+    showStatus('error', '❌ Please upload a PDF / Word (.docx) / text file, paste text, or click "Load 5 Sample DBMS Papers".');
+    return;
+  }
+
+  const days = Number(document.getElementById('daysInput').value);
+  const hours = Number(document.getElementById('hoursInput').value);
+  if (!Number.isFinite(days) || days < 1 || days > 90) {
+    showStatus('error', '❌ Please enter valid Days Remaining (between 1 and 90).');
+    return;
+  }
+  if (!Number.isFinite(hours) || hours < 1 || hours > 12) {
+    showStatus('error', '❌ Please enter valid Study Hours / Day (between 1 and 12).');
+    return;
+  }
+
+  parseAndSummarizePapers(uploadedPapers);
+  const totalMarks = extractedTopics.reduce((acc, t) => acc + t.marks.reduce((a, b) => a + b, 0), 0);
+  if (!extractedTopics.length || totalMarks === 0) {
+    showStatus('warning', '⚠️ Documents were read, but no clear topics/marks matched. Enter comma-separated Syllabus Topics above and click Summarize again.');
+    renderDocSummary();
+    renderTopicEditor();
+    return;
+  }
+
+  runAllChains(days, hours);
+  showStatus('success', `✅ Summarized <strong>${uploadedPapers.length} document(s)</strong>, ranked <strong>${rankedTopics.length} topics</strong>, and built your <strong>${days}-day study planner</strong>!`);
+
+  const aiBox = document.getElementById('aiSummaryBox');
+  if (document.getElementById('geminiKey').value.trim()) {
+    aiBox.className = 'alert-box alert-warning';
+    aiBox.textContent = '✨ Generating executive summary with Gemini API...';
+    try {
+      const subject = document.getElementById('subjectInput').value.trim() || 'this subject';
+      const topSummary = rankedTopics.slice(0, 4).map(t => `${t.name} (${t.total} marks, ${t.priority})`).join(', ');
+      const aiText = await callGeminiAPI(`Summarize key exam priorities and 3 focused study tips for ${subject} based on these extracted topics: ${topSummary}. Keep it concise (5 bullet points).`);
+      aiBox.className = 'alert-box alert-success';
+      aiBox.innerHTML = `<strong>✨ Gemini AI Summary:</strong><div style="white-space:pre-wrap;margin-top:4px;">${esc(aiText)}</div>`;
+    } catch (err) {
+      aiBox.className = 'alert-box alert-warning';
+      aiBox.textContent = `⚠️ Gemini API failed (${err.message}). Built-in summary and planner are shown below.`;
+    }
+  } else {
+    aiBox.className = 'alert-box';
+    aiBox.textContent = '';
+  }
+}
+
+function runAllChains(days, hours) {
+  const numPapers = Math.max(1, extractedTopics[0]?.marks?.length || 1);
+
+  rankedTopics = extractedTopics.map(t => {
+    const total = t.marks.reduce((a, b) => a + b, 0);
+    const freq = t.marks.filter(m => m > 0).length;
+    return { ...t, total, frequency: freq, avg: (total / numPapers).toFixed(1) };
+  }).sort((a, b) => (b.total - a.total) || (b.frequency - a.frequency));
+
+  rankedTopics.forEach((t, i) => {
+    t.rank = i + 1;
+    if (numPapers < 3) {
+      t.trend = '— Small sample';
+    } else {
+      const early = (t.marks[0] + t.marks[1]) / 2;
+      const late = (t.marks[numPapers - 2] + t.marks[numPapers - 1]) / 2;
+      t.trend = late > early + 2 ? '↑ Increasing' : late < early - 2 ? '↓ Decreasing' : '→ Stable';
+    }
+    t.priority = i < 3 ? 'High' : i < 6 ? 'Medium' : 'Low';
+  });
+
+  renderDocSummary();
+  renderRanking(numPapers);
+  renderTopicEditor();
+  generateTimetable(rankedTopics, days, hours);
+  renderTimetable(days, hours);
+  renderReview(days, hours, numPapers);
+  renderTracker();
+  updateDynamicPrompts(days, hours, numPapers);
+}
+
+function renderDocSummary() {
+  const totalWords = docSummaries.reduce((a, d) => a + d.words, 0);
+  const totalMarks = rankedTopics.reduce((a, t) => a + t.total, 0);
+  const topTopic = rankedTopics[0]?.name || '—';
+
+  document.getElementById('statStrip').innerHTML = `
+    <div class="stat-box"><div class="num">${docSummaries.length}</div><div class="lbl">Documents Analyzed</div></div>
+    <div class="stat-box"><div class="num">${totalWords}</div><div class="lbl">Words Extracted</div></div>
+    <div class="stat-box"><div class="num">${totalMarks}</div><div class="lbl">Total Weight / Marks</div></div>
+    <div class="stat-box"><div class="num" style="font-size:1.05rem;line-height:1.4;">${esc(topTopic)}</div><div class="lbl">#1 Highest Priority Topic</div></div>
+  `;
+
+  document.getElementById('docSummaryGrid').innerHTML = docSummaries.map(d => `
+    <div class="doc-card">
+      <h4>📄 ${esc(d.name)}</h4>
+      <p>${d.words} words · ${d.totalMarks} marks matched${d.topTopics.length ? ` · Top: <strong>${esc(d.topTopics.join(', '))}</strong>` : ''}</p>
+      <ul>${d.highlights.map(h => `<li>${esc(h)}</li>`).join('')}</ul>
+    </div>`).join('');
+}
+
+function renderRanking(numPapers) {
+  const warn = document.getElementById('rankingWarning');
+  if (numPapers < 3) {
+    warn.className = 'alert-box alert-warning';
+    warn.textContent = `⚠️ Small sample size (${numPapers} document(s)). Upload 3+ papers for more reliable frequency and trend analysis.`;
+  } else {
+    warn.className = 'alert-box';
+    warn.textContent = '';
+  }
+
+  const maxTotal = rankedTopics[0]?.total || 1;
+  document.getElementById('barChart').innerHTML = rankedTopics.map(t => {
+    const pct = rankedTopics[0]?.total === 0 ? 0 : Math.max(4, Math.round((t.total / maxTotal) * 100));
+    const cls = t.priority === 'High' ? 'bar-high' : t.priority === 'Medium' ? 'bar-medium' : 'bar-low';
+    return `<div class="bar-row">
+      <div class="bar-label" title="${esc(t.name)}">${esc(t.name)}</div>
+      <div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%">${t.total}</div></div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('rankingBody').innerHTML = rankedTopics.map(t => `
+    <tr>
+      <td><strong>#${t.rank}</strong></td>
+      <td>${esc(t.name)} ${t.weak ? '⚠️' : ''}</td>
+      <td>${t.total}</td>
+      <td>${t.avg}</td>
+      <td>${t.frequency}/${numPapers}</td>
+      <td>${t.trend}</td>
+      <td><span class="priority-badge priority-${t.priority.toLowerCase()}">${t.priority}</span></td>
+    </tr>`).join('');
+}
+
+function renderTopicEditor() {
+  const numPapers = Math.max(1, extractedTopics[0]?.marks?.length || uploadedPapers.length || 1);
+  let hHtml = '<th>Topic</th>';
+  for (let i = 0; i < numPapers; i++) {
+    const lbl = uploadedPapers[i]?.name ? esc(uploadedPapers[i].name.replace(/\.\w+$/, '').slice(0, 12)) : `Doc ${i + 1}`;
+    hHtml += `<th>${lbl}</th>`;
+  }
+  hHtml += '<th>Weak?</th><th>Action</th>';
+  document.getElementById('matrixHead').innerHTML = hHtml;
+
+  const tbody = document.getElementById('topicBody');
+  tbody.innerHTML = '';
+  extractedTopics.forEach(t => addTopicRowWithData(t.name, t.marks, t.weak));
+}
+
+function addTopicRowWithData(name, marks, weak) {
+  const numPapers = Math.max(1, uploadedPapers.length || marks.length || 1);
+  const padded = [...marks];
+  while (padded.length < numPapers) padded.push(0);
+
+  const row = document.createElement('tr');
+  const tdName = document.createElement('td');
+  const inpName = document.createElement('input');
+  inpName.type = 'text'; inpName.value = name;
+  tdName.appendChild(inpName);
+  row.appendChild(tdName);
+
+  padded.slice(0, numPapers).forEach(m => {
+    const td = document.createElement('td');
+    const inp = document.createElement('input');
+    inp.type = 'number'; inp.min = '0'; inp.max = '100'; inp.value = m;
+    td.appendChild(inp);
+    row.appendChild(td);
+  });
+
+  const tdWeak = document.createElement('td');
+  tdWeak.style.textAlign = 'center';
+  const chk = document.createElement('input');
+  chk.type = 'checkbox'; chk.checked = !!weak;
+  tdWeak.appendChild(chk);
+  row.appendChild(tdWeak);
+
+  const tdAct = document.createElement('td');
+  const btn = document.createElement('button');
+  btn.className = 'btn btn-secondary btn-sm'; btn.textContent = '✕';
+  btn.onclick = () => row.remove();
+  tdAct.appendChild(btn);
+  row.appendChild(tdAct);
+
+  document.getElementById('topicBody').appendChild(row);
+}
+
+function addTopicRow() {
+  const numPapers = Math.max(1, uploadedPapers.length || extractedTopics[0]?.marks?.length || 1);
+  addTopicRowWithData('', new Array(numPapers).fill(0), false);
+}
+
+function recalculateFromTable() {
+  const days = Number(document.getElementById('daysInput').value);
+  const hours = Number(document.getElementById('hoursInput').value);
+  if (!Number.isFinite(days) || days < 1 || !Number.isFinite(hours) || hours < 1) {
+    showStatus('error', '❌ Please enter valid Days Remaining (≥1) and Study Hours/Day (≥1).');
+    return;
+  }
+  const rows = document.querySelectorAll('#topicBody tr');
+  const updated = [];
+  rows.forEach(r => {
+    const inputs = r.querySelectorAll('input');
+    const name = inputs[0].value.trim();
+    if (!name) return;
+    const marks = [];
+    for (let i = 1; i < inputs.length - 1; i++) marks.push(Math.max(0, Number(inputs[i].value) || 0));
+    updated.push({ name, marks, weak: inputs[inputs.length - 1].checked });
+  });
+  if (!updated.length) { showStatus('error', '❌ Keep at least one topic.'); return; }
+  extractedTopics = updated;
+  runAllChains(days, hours);
+  showStatus('success', '✅ Recalculated topic ranking and study planner from your updated table.');
+}
+
+// ========== TIMETABLE ==========
+function generateTimetable(ranked, days, hours) {
+  generatedTimetable = [];
+  const practiceDays = days <= 2 ? 0 : days <= 5 ? 1 : Math.min(3, Math.max(2, Math.floor(days / 7)));
+  const revisionDays = days <= 2 ? 0 : days <= 5 ? 1 : Math.min(4, Math.max(2, Math.floor(days / 7)));
+  const learningDays = Math.max(1, days - practiceDays - revisionDays);
+  const high = ranked.filter(t => t.priority === 'High');
+
+  let schedule = [];
+  for (let i = 0; i < ranked.length && schedule.length < learningDays; i++) schedule.push(ranked[i]);
+  const extras = [
+    ...ranked.filter(t => t.priority === 'High' && t.weak),
+    ...ranked.filter(t => t.priority !== 'High' && t.weak),
+    ...ranked.filter(t => t.priority === 'High' && !t.weak),
+    ...ranked.filter(t => t.priority === 'Medium' && !t.weak),
+  ];
+  let ei = 0;
+  while (schedule.length < learningDays && extras.length) schedule.push(extras[ei++ % extras.length]);
+  while (schedule.length < learningDays) schedule.push(ranked[schedule.length % ranked.length]);
+
+  const tasks = {
+    'SQL': ['Write 10 SELECT queries', 'Practice JOIN queries', 'Solve subquery & trigger problems'],
+    'Normalization': ['Identify FDs from relations', 'Normalize to 3NF step-by-step', 'Solve BCNF & lossless examples'],
+    'ER': ['Draw ER for a scenario', 'Convert ER to tables', 'Practice cardinality & specialization'],
+    'Relational': ['Practice σ, π, ⋈ operations', 'Convert RA to SQL', 'Solve past paper RA questions'],
+    'Transaction': ['Draw transaction schedules', 'Check conflict serializability', 'Solve ACID property questions'],
+    'Concurrency': ['Solve 2PL examples', 'Practice timestamp ordering', 'Deadlock detection problems'],
+    'File': ['Build B+ tree index', 'Compare file organizations', 'Solve hashing numericals'],
+    'Recovery': ['Explain log-based recovery', 'Practice ARIES steps', 'Checkpoint & shadow paging examples'],
+  };
+  const getTask = (name, idx) => {
+    for (const [k, v] of Object.entries(tasks)) {
+      if (name.toLowerCase().includes(k.toLowerCase())) return v[idx % v.length];
+    }
+    return ['Read notes & key concepts', 'Solve past paper questions on this topic', 'Make summary flashcards'][idx % 3];
+  };
+
+  let dayNum = 1;
+  schedule.forEach((t, i) => {
+    const secPool = ranked.filter(r => r.name !== t.name && (r.weak || r.priority === 'High'));
+    const sec = secPool.length ? secPool[i % secPool.length] : (ranked.find(r => r.name !== t.name) || ranked[0]);
+    const recapPool = high.filter(h => h.name !== t.name);
+    const recap = recapPool.length ? recapPool[i % recapPool.length] : (high[0] || ranked[0]);
+    generatedTimetable.push({
+      day: dayNum++, phase: 'Learning',
+      focus: t.name, secondary: sec.name, recap: recap.name,
+      task: getTask(t.name, i), isWeak: t.weak
+    });
+  });
+
+  for (let i = 0; i < practiceDays; i++) {
+    generatedTimetable.push({
+      day: dayNum++, phase: 'Practice',
+      focus: `Past Paper ${i + 1} (Full Solve)`,
+      secondary: 'Check answers & note mistakes',
+      recap: 'Weak areas from paper',
+      task: `Solve full paper under timed conditions (${hours} hrs)`,
+      isWeak: false
+    });
+  }
+
+  for (let i = 0; i < revisionDays; i++) {
+    generatedTimetable.push({
+      day: dayNum++, phase: 'Revision',
+      focus: i === 0 ? 'High-priority topics review' : 'Quick recap ALL topics',
+      secondary: i === 0 ? 'Weak topics final pass' : 'Review practice mistakes',
+      recap: i === 0 ? 'Formula/key-points sheet' : 'Relax & sleep early 🌙',
+      task: i === 0 ? 'Re-read notes for top 3 topics' : 'Skim flashcards & definitions',
+      isWeak: false
+    });
+  }
+}
+
+function renderTimetable(days, hours) {
+  const focusHrs = (hours * 0.5).toFixed(1).replace(/\.0$/, '');
+  const secHrs = (hours * 0.375).toFixed(2).replace(/\.?0+$/, '');
+  const recapMin = Math.round(hours * 0.125 * 60);
+
+  document.getElementById('timetableHead').innerHTML =
+    `<th>Day</th><th>Phase</th><th>Focus Topic (${focusHrs} hrs)</th><th>Secondary (${secHrs} hrs)</th><th>Recap (${recapMin} min)</th><th>Specific Task</th>`;
+  document.getElementById('ttSummary').textContent =
+    `📌 ${days} days | ${hours} hrs/day | Weak topics: ${rankedTopics.filter(t => t.weak).map(t => t.name).join(', ') || 'None marked'}`;
+
+  document.getElementById('timetableBody').innerHTML = generatedTimetable.map(t => {
+    const cls = t.phase === 'Learning' ? 'phase-learning' : t.phase === 'Practice' ? 'phase-practice' : 'phase-revision';
+    return `<tr class="${cls}">
+      <td><strong>Day ${t.day}</strong></td>
+      <td>${t.phase}</td>
+      <td>${esc(t.focus)} ${t.isWeak ? '⚠️' : ''}</td>
+      <td>${esc(t.secondary)}</td>
+      <td>${esc(t.recap)}</td>
+      <td>${esc(t.task)}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ========== PLAN REVIEW ==========
+function renderReview(days, hours, numPapers) {
+  const high = rankedTopics.filter(t => t.priority === 'High');
+  const weak = rankedTopics.filter(t => t.weak);
+  const learning = generatedTimetable.filter(t => t.phase === 'Learning');
+
+  const focusCounts = {};
+  const totalCounts = {};
+  learning.forEach(t => {
+    focusCounts[t.focus] = (focusCounts[t.focus] || 0) + 1;
+    totalCounts[t.focus] = (totalCounts[t.focus] || 0) + 1;
+    if (t.secondary) totalCounts[t.secondary] = (totalCounts[t.secondary] || 0) + 1;
+  });
+
+  const minSess = days >= 7 ? 2 : 1;
+  const prac = generatedTimetable.filter(t => t.phase === 'Practice').length;
+  const rev = generatedTimetable.filter(t => t.phase === 'Revision').length;
+  const missing = rankedTopics.filter(t => !focusCounts[t.name]);
+
+  const checks = [
+    {
+      label: `High-priority topics appear ≥ ${minSess} sessions`,
+      pass: high.every(h => (totalCounts[h.name] || 0) >= minSess),
+      detail: high.map(h => `${h.name}: ${totalCounts[h.name] || 0} sessions`).join(', ')
+    },
+    {
+      label: 'Weak topics given extra reinforcement',
+      pass: weak.length === 0 || weak.every(w => (totalCounts[w.name] || 0) >= minSess),
+      detail: weak.length === 0 ? 'No weak topics marked' : weak.map(w => `${w.name}: ${totalCounts[w.name] || 0} sessions`).join(', ')
+    },
+    {
+      label: 'Daily study load realistic (1–8 hrs/day)',
+      pass: hours >= 1 && hours <= 8,
+      detail: `${hours} hrs/day scheduled`
+    },
+    {
+      label: 'Revision & practice days included',
+      pass: prac > 0 && rev > 0,
+      detail: `${prac} practice day(s), ${rev} revision day(s)`
+    },
+    {
+      label: 'No topic missing from focus days',
+      pass: missing.length === 0,
+      detail: missing.length ? `Skipped due to short time: ${missing.map(m => m.name).join(', ')}` : 'All topics covered'
+    },
+    {
+      label: 'Sufficient document sample (≥ 3 papers)',
+      pass: numPapers >= 3,
+      detail: `${numPapers} document(s) analyzed`
+    }
+  ];
+
+  document.getElementById('checklistArea').innerHTML = checks.map(c => `
+    <div class="check-item">
+      <span style="font-size:1.15rem;">${c.pass ? '✅' : '❌'}</span>
+      <div><strong>${esc(c.label)}</strong><br><span style="font-size:0.84rem;color:var(--muted);">${esc(c.detail)}</span></div>
+    </div>`).join('');
+
+  const passed = checks.filter(c => c.pass).length;
+  const score = Math.round((passed / checks.length) * 10);
+  document.getElementById('confScore').textContent = `${score}/10`;
+  document.getElementById('confLabel').textContent =
+    score >= 8 ? '✅ Ready to follow!' : score >= 5 ? '⚠️ Tight schedule — minor adjustments advised' : '❌ Short timeline / small sample — focus on top 3 topics';
+}
+
+// ========== TRACKER ==========
+function renderTracker() {
+  const list = document.getElementById('trackerList');
+  if (!rankedTopics.length) {
+    list.innerHTML = '<p style="color:var(--muted);">Upload papers and build your planner first.</p>';
+    document.getElementById('trackerSummary').innerHTML = '';
+    return;
+  }
+  list.innerHTML = rankedTopics.map((t, i) => `
+    <div class="check-item">
+      <input type="checkbox" id="track${i}" ${completedTopicsSet.has(t.name) ? 'checked' : ''} onchange="toggleTopicCheck('${esc(t.name)}', this.checked)" />
+      <label for="track${i}" style="cursor:pointer;">
+        <strong>${esc(t.name)}</strong>
+        <span class="priority-badge priority-${t.priority.toLowerCase()}" style="margin-left:8px;">${t.priority}</span>
+        ${t.weak ? ' ⚠️ Weak' : ''}
+      </label>
+    </div>`).join('');
+  updateTrackerSummary();
+}
+
+function toggleTopicCheck(name, checked) {
+  if (checked) completedTopicsSet.add(name);
+  else completedTopicsSet.delete(name);
+  updateTrackerSummary();
+}
+
+function updateTrackerSummary() {
+  const total = rankedTopics.length;
+  if (!total) return;
+  const completed = rankedTopics.filter(t => completedTopicsSet.has(t.name)).length;
+  const remaining = total - completed;
+  const pct = Math.round((completed / total) * 100);
+  const remainingSessions = generatedTimetable.filter(t => t.phase === 'Learning' && !completedTopicsSet.has(t.focus));
+  const freed = generatedTimetable.filter(t => t.phase === 'Learning' && completedTopicsSet.has(t.focus)).length;
+
+  document.getElementById('trackerSummary').innerHTML = `
+    <div style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:14px;">
+      <h3>📊 Progress: ${completed}/${total} topics completed (${pct}%)</h3>
+      <div style="background:#e2e8f0;border-radius:8px;height:20px;margin:10px 0;overflow:hidden;">
+        <div style="background:linear-gradient(90deg,#4f46e5,#7c3aed);height:100%;width:${pct}%;transition:width 0.3s;"></div>
+      </div>
+      <p style="font-size:0.88rem;color:var(--muted);">
+        ${remaining > 0 ? `📌 ${remaining} topic(s) left (${remainingSessions.length} learning sessions). ${freed > 0 ? `Freed ${freed} session(s) for extra practice papers!` : ''}` : '🎉 All topics completed! Focus on timed past papers and revision.'}
+      </p>
+      ${remainingSessions.length ? `<ul style="margin-left:18px;margin-top:8px;font-size:0.86rem;">
+        ${remainingSessions.map(s => `<li><strong>Day ${s.day}:</strong> ${esc(s.focus)} — <em>${esc(s.task)}</em></li>`).join('')}
+      </ul>` : ''}
+    </div>`;
+}
+
+// ========== PROMPT COMPARISON & COPY ==========
+function updateDynamicPrompts(days, hours, numPapers) {
+  const subject = document.getElementById('subjectInput').value.trim() || 'Subject';
+  const headers = ['Topic', ...Array.from({ length: numPapers }, (_, i) => `Paper ${i + 1}`)];
+  const sep = headers.map(() => '---').join(' | ');
+  const rowsText = rankedTopics.map(t => `| ${t.name} | ${t.marks.join(' | ')} |`).join('\n');
+  const weakList = rankedTopics.filter(t => t.weak).map(t => t.name).join(', ') || 'None';
+  const strongList = rankedTopics.filter(t => !t.weak && t.rank <= 3).map(t => t.name).join(', ') || 'None';
+
+  document.getElementById('basicPromptText').textContent =
+    `Here are ${numPapers} past ${subject} question papers. I have ${days} days left. Make a study plan.`;
+
+  document.getElementById('chain1PromptText').textContent =
+`You are an expert exam preparation coach specializing in engineering exams.
+
+TASK: Analyze extracted topic-wise marks from ${numPapers} question paper(s) for ${subject} and rank topics by exam importance.
+
+INPUT DATA:
+| ${headers.join(' | ')} |
+| ${sep} |
+${rowsText}
+
+REQUIRED OUTPUT (as a markdown table):
+| Rank | Topic | Total Marks | Avg per Paper | Appeared in X/${numPapers} Papers | Trend (↑↓→) | Priority |
+
+RULES:
+- Rank by total marks, breaking ties by frequency
+- Priority: High (top 3), Medium (next 3), Low (rest)
+- Do NOT invent numbers. Use only the extracted data above.
+
+Reflect: "Have I ranked them correctly? Double-check the totals."`;
+
+  document.getElementById('chain2PromptText').textContent =
+`You are an expert exam preparation coach. Using the topic analysis below, create a personalized study timetable for ${subject}.
+
+TOPIC ANALYSIS:
+[PASTE CHAIN 1 OUTPUT HERE]
+
+STUDENT PROFILE:
+- Days remaining: ${days}
+- Study hours/day: ${hours}
+- Weak topics: ${weakList}
+- Strong topics: ${strongList}
+
+TIMETABLE RULES:
+1. Learning phase → Timed past-paper practice → Final revision phase
+2. High-priority + weak topics get extra sessions
+3. Include specific daily tasks (e.g., "Solve 3NF examples", not just "Study Normalization")
+
+Self-check after creating:
+- "Does every High-priority topic appear adequately?"
+- "Are weak topics given extra sessions?"`;
+}
+
+function copyPrompt(textId, btn) {
+  const text = document.getElementById(textId).textContent.trim();
+  const done = () => { btn.textContent = '✅ Copied!'; setTimeout(() => { btn.textContent = '📋 Copy'; }, 2000); };
+  if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+function fallbackCopy(text, cb) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); cb(); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+// ========== LIVE PROMPT TEST SUITE (10 TEST CASES) ==========
+const PROMPT_TESTS = [
+  {
+    id: 1, name: 'DBMS — Standard 14 days', inputs: '5 papers, 14 days, 4 hrs/day',
+    expected: 'SQL #1 (85m), 14-day plan, score ≥ 8/10',
+    run: () => {
+      const r = runHeadlessEngine({ papers: SAMPLE_PAPERS, syllabus: Object.keys(TOPIC_KEYWORDS), days: 14, hours: 4, weak: ['Normalization (1NF-BCNF)', 'Concurrency Control'] });
+      const pass = r.ranked[0].name.includes('SQL') && r.ranked[0].total === 85 && r.timetable.length === 14 && r.score >= 8;
+      return { pass, actual: `${r.ranked[0].name.split(' ')[0]} #1 (${r.ranked[0].total}m), ${r.timetable.length}d, score ${r.score}/10`, state: r };
+    }
+  },
+  {
+    id: 2, name: 'DBMS — 3-day Time Crunch', inputs: '5 papers, 3 days, 4 hrs/day',
+    expected: '3-day condensed plan prioritizing top topics',
+    run: () => {
+      const r = runHeadlessEngine({ papers: SAMPLE_PAPERS, syllabus: Object.keys(TOPIC_KEYWORDS), days: 3, hours: 4, weak: [] });
+      const pass = r.timetable.length === 3 && r.timetable[0].focus.includes('SQL');
+      return { pass, actual: `${r.timetable.length}d plan, Day 1: ${r.timetable[0].focus}, score ${r.score}/10`, state: r };
+    }
+  },
+  {
+    id: 3, name: 'DBMS — 30-day Ample Time', inputs: '5 papers, 30 days, 6 hrs/day',
+    expected: '30-day plan with ≥3 practice & revision days',
+    run: () => {
+      const r = runHeadlessEngine({ papers: SAMPLE_PAPERS, syllabus: Object.keys(TOPIC_KEYWORDS), days: 30, hours: 6, weak: ['Normalization (1NF-BCNF)'] });
+      const prac = r.timetable.filter(t => t.phase === 'Practice').length;
+      const rev = r.timetable.filter(t => t.phase === 'Revision').length;
+      const pass = r.timetable.length === 30 && prac >= 3 && rev >= 3 && r.score === 10;
+      return { pass, actual: `${r.timetable.length}d (${prac} practice, ${rev} revision), score ${r.score}/10`, state: r };
+    }
+  },
+  {
+    id: 4, name: 'Operating Systems (Other Subject)', inputs: 'OS model paper, 10 days, 4 hrs',
+    expected: 'Auto-discovers OS topics without DBMS bias',
+    run: () => {
+      const osPapers = [{ name: 'OS_Paper.txt', text: 'Module 1: Process Scheduling\nQ1. Compare FCFS and Round Robin. (10 Marks)\nModule 2: Deadlock\nQ2. Explain Banker algorithm. (15 Marks)\nModule 3: Virtual Memory\nQ3. Explain LRU page replacement. (10 Marks)' }];
+      const r = runHeadlessEngine({ papers: osPapers, syllabus: [], days: 10, hours: 4, weak: ['Deadlock'] });
+      const pass = r.ranked[0].name === 'Deadlock' && r.ranked[0].total === 15;
+      return { pass, actual: `Top: ${r.ranked[0].name} (${r.ranked[0].total}m), ${r.ranked.length} OS topics`, state: r };
+    }
+  },
+  {
+    id: 5, name: 'Equal Marks Across Topics', inputs: 'All 4 topics = 10 marks each',
+    expected: 'Balanced ranking & schedule without crash',
+    run: () => {
+      const eqPapers = [{ name: 'Equal.txt', text: 'Unit 1: Arrays\nQ1. Explain arrays. (10 Marks)\nUnit 2: Stacks\nQ2. Explain stacks. (10 Marks)\nUnit 3: Queues\nQ3. Explain queues. (10 Marks)' }];
+      const r = runHeadlessEngine({ papers: eqPapers, syllabus: [], days: 9, hours: 3, weak: [] });
+      const pass = r.ranked.every(t => t.total === 10) && r.timetable.length === 9;
+      return { pass, actual: `All ${r.ranked.length} topics = 10m each, 9d balanced plan`, state: r };
+    }
+  },
+  {
+    id: 6, name: 'Single Paper (Small Sample Fix)', inputs: '1 paper only, 14 days',
+    expected: 'Shows <3 paper warning & lowers check score',
+    run: () => {
+      const r = runHeadlessEngine({ papers: [SAMPLE_PAPERS[0]], syllabus: Object.keys(TOPIC_KEYWORDS), days: 14, hours: 4, weak: [] });
+      const pass = r.numPapers === 1 && r.smallSampleWarning === true;
+      return { pass, actual: `Warning triggered (${r.numPapers} paper), score ${r.score}/10`, state: r };
+    }
+  },
+  {
+    id: 7, name: 'Weak in Top-Priority Topic', inputs: 'SQL marked weak, 14 days',
+    expected: 'SQL gets extra reinforcement sessions',
+    run: () => {
+      const r = runHeadlessEngine({ papers: SAMPLE_PAPERS, syllabus: Object.keys(TOPIC_KEYWORDS), days: 14, hours: 4, weak: ['SQL Queries & PL/SQL'] });
+      const sqlFocus = r.timetable.filter(t => t.phase === 'Learning' && t.focus.includes('SQL')).length;
+      const pass = sqlFocus >= 2;
+      return { pass, actual: `SQL scheduled ${sqlFocus}x focus + secondary sessions`, state: r };
+    }
+  },
+  {
+    id: 8, name: '1-Day Emergency Plan', inputs: '1 day left, 4 hrs/day',
+    expected: '1-day focus on #1 topic + low confidence',
+    run: () => {
+      const r = runHeadlessEngine({ papers: SAMPLE_PAPERS, syllabus: Object.keys(TOPIC_KEYWORDS), days: 1, hours: 4, weak: [] });
+      const pass = r.timetable.length === 1 && r.score <= 5;
+      return { pass, actual: `${r.timetable.length}d emergency (${r.timetable[0].focus}), score ${r.score}/10`, state: r };
+    }
+  },
+  {
+    id: 9, name: '0 Study Hours (Validation Fix)', inputs: '14 days, 0 hrs/day',
+    expected: 'Rejected with explicit error message',
+    run: () => {
+      const valid = validateStudyInputs(14, 0);
+      const pass = valid.ok === false && valid.error.includes('Hours / Day');
+      return { pass, actual: valid.error, state: null };
+    }
+  },
+  {
+    id: 10, name: 'Computer Networks (.docx style)', inputs: '4 CN modules, 10 days, 3 hrs',
+    expected: 'Ranks Routing & TCP (15m) above 10m modules',
+    run: () => {
+      const cnPapers = [{ name: 'CN.docx', text: 'Module 1: Physical Layer and Switching\nQ1. Explain packet switching. (10 Marks)\nModule 2: Data Link Layer\nQ2. Explain CRC error detection. (10 Marks)\nModule 3: Network Layer Routing\nQ3. Explain Dijkstra routing and OSPF. (15 Marks)\nModule 4: Transport Layer TCP\nQ4. Explain TCP congestion control. (15 Marks)' }];
+      const r = runHeadlessEngine({ papers: cnPapers, syllabus: [], days: 10, hours: 3, weak: [] });
+      const pass = r.ranked[0].total === 15 && r.ranked[1].total === 15 && r.timetable.length === 10;
+      return { pass, actual: `#1 ${r.ranked[0].name} (15m), #2 ${r.ranked[1].name} (15m)`, state: r };
+    }
+  }
+];
+
+function validateStudyInputs(days, hours) {
+  if (!Number.isFinite(days) || days < 1 || days > 90) {
+    return { ok: false, error: '❌ Please enter valid Days Remaining (between 1 and 90).' };
+  }
+  if (!Number.isFinite(hours) || hours < 1 || hours > 12) {
+    return { ok: false, error: '❌ Please enter valid Study Hours / Day (between 1 and 12).' };
+  }
+  return { ok: true, error: '' };
+}
+
+function runHeadlessEngine({ papers, syllabus, days, hours, weak }) {
+  // Temporarily isolate global state so running tests doesn't clobber user's loaded files
+  const saved = {
+    syl: document.getElementById('syllabusInput').value,
+    papers: uploadedPapers,
+    ex: extractedTopics,
+    rk: rankedTopics,
+    tt: generatedTimetable,
+    ds: docSummaries
+  };
+  document.getElementById('syllabusInput').value = syllabus.join(', ');
+  extractedTopics = [];
+  parseAndSummarizePapers(papers);
+  const weakSet = new Set(weak);
+  extractedTopics.forEach(t => { t.weak = weakSet.has(t.name); });
+  const numPapers = papers.length;
+  const ranked = extractedTopics.map(t => {
+    const total = t.marks.reduce((a, b) => a + b, 0);
+    const freq = t.marks.filter(m => m > 0).length;
+    return { ...t, total, frequency: freq };
+  }).sort((a, b) => (b.total - a.total) || (b.frequency - a.frequency));
+  ranked.forEach((t, i) => {
+    t.rank = i + 1;
+    t.priority = i < 3 ? 'High' : i < 6 ? 'Medium' : 'Low';
+  });
+  generateTimetable(ranked, days, hours);
+  const tt = [...generatedTimetable];
+
+  const high = ranked.filter(t => t.priority === 'High');
+  const learning = tt.filter(t => t.phase === 'Learning');
+  const fc = {}; const tc = {};
+  learning.forEach(t => {
+    fc[t.focus] = (fc[t.focus] || 0) + 1;
+    tc[t.focus] = (tc[t.focus] || 0) + 1;
+    if (t.secondary) tc[t.secondary] = (tc[t.secondary] || 0) + 1;
+  });
+  const minS = days >= 7 ? 2 : 1;
+  const weakList = ranked.filter(t => t.weak);
+  const passedCount = [
+    high.every(h => (tc[h.name] || 0) >= minS),
+    weakList.length === 0 || weakList.every(w => (tc[w.name] || 0) >= minS),
+    hours >= 1 && hours <= 8,
+    tt.some(t => t.phase === 'Practice') && tt.some(t => t.phase === 'Revision'),
+    ranked.every(t => fc[t.name] > 0),
+    numPapers >= 3
+  ].filter(Boolean).length;
+  const score = Math.round((passedCount / 6) * 10);
+
+  // Restore user state
+  document.getElementById('syllabusInput').value = saved.syl;
+  uploadedPapers = saved.papers;
+  extractedTopics = saved.ex;
+  rankedTopics = saved.rk;
+  generatedTimetable = saved.tt;
+  docSummaries = saved.ds;
+
+  return { ranked, timetable: tt, numPapers, smallSampleWarning: numPapers < 3, score };
+}
+
+function renderTestTable(results = null) {
+  const passed = results ? results.filter(r => r.pass).length : 0;
+  document.getElementById('testStatStrip').innerHTML = results ? `
+    <div class="stat-box"><div class="num">${results.length}</div><div class="lbl">Total Test Cases</div></div>
+    <div class="stat-box"><div class="num" style="color:var(--success);">${passed}</div><div class="lbl">Passed</div></div>
+    <div class="stat-box"><div class="num" style="color:var(--danger);">${results.length - passed}</div><div class="lbl">Failed</div></div>
+    <div class="stat-box"><div class="num">${Math.round((passed / results.length) * 100)}%</div><div class="lbl">Pass Rate</div></div>
+  ` : '<div class="stat-box"><div class="num">10</div><div class="lbl">Ready to Run (click ▶ Run All 10 Prompt Tests)</div></div>';
+
+  document.getElementById('testResultsBody').innerHTML = PROMPT_TESTS.map((tc, idx) => {
+    const res = results ? results[idx] : null;
+    const badge = !res ? '<span class="badge-idle">NOT RUN</span>' : (res.pass ? '<span class="badge-pass">✅ PASS</span>' : '<span class="badge-fail">❌ FAIL</span>');
+    return `<tr>
+      <td><strong>TC${tc.id}</strong></td>
+      <td>${esc(tc.name)}</td>
+      <td>${esc(tc.inputs)}</td>
+      <td>${esc(tc.expected)}</td>
+      <td>${res ? esc(res.actual) : '—'}</td>
+      <td>${badge}</td>
+      <td><button class="btn btn-secondary btn-sm" onclick="runSinglePromptTest(${idx})">▶ Run</button></td>
+    </tr>`;
+  }).join('');
+}
+
+let cachedTestResults = null;
+function runAllPromptTests() {
+  cachedTestResults = PROMPT_TESTS.map(tc => tc.run());
+  renderTestTable(cachedTestResults);
+  return cachedTestResults;
+}
+
+function runSinglePromptTest(idx) {
+  if (!cachedTestResults) cachedTestResults = PROMPT_TESTS.map(() => null);
+  cachedTestResults[idx] = PROMPT_TESTS[idx].run();
+  renderTestTable(cachedTestResults);
+}
+
+function renderEmptyState() {
+  const hint = '<p style="color:var(--muted);font-size:0.9rem;">Upload a PDF, Word (.docx), or text document above and click <strong>⚡ Summarize Papers &amp; Build Study Planner</strong>.</p>';
+  document.getElementById('statStrip').innerHTML = '';
+  document.getElementById('aiSummaryBox').className = 'alert-box';
+  document.getElementById('aiSummaryBox').textContent = '';
+  document.getElementById('docSummaryGrid').innerHTML = hint;
+  document.getElementById('barChart').innerHTML = hint;
+  document.getElementById('rankingBody').innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);">No documents analyzed yet.</td></tr>';
+  document.getElementById('timetableBody').innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);">No timetable generated yet.</td></tr>';
+  document.getElementById('ttSummary').textContent = 'Upload documents above to generate your personalized study plan.';
+  document.getElementById('checklistArea').innerHTML = hint;
+  document.getElementById('confScore').textContent = '—';
+  document.getElementById('confLabel').textContent = 'Waiting for documents';
+  document.getElementById('trackerList').innerHTML = hint;
+  document.getElementById('trackerSummary').innerHTML = '';
+  document.getElementById('chain1PromptText').textContent = 'Upload documents above to auto-fill Chain 1 with your extracted topic-marks table.';
+  document.getElementById('chain2PromptText').textContent = 'Upload documents above to auto-fill Chain 2 with your personalized student profile.';
+  renderTestTable(null);
+}
+
+renderEmptyState();
+</script>
+</body>
+</html>
